@@ -40,6 +40,13 @@ def main():
     # 1024x1024 JPEG well under the 1 MiB cap, copied unchanged.
     shutil.copyfile(ASSET, OUTPUT_FILE)
     size = os.path.getsize(OUTPUT_FILE)
+    # Verify the copy landed whole: a truncated or empty write would fail
+    # the picture gate silently, so check size and the JPEG magic bytes.
+    with open(OUTPUT_FILE, "rb") as fh:
+        magic = fh.read(3)
+    if size == 0 or magic != b"\xff\xd8\xff":
+        print(f"output is not a whole JPEG ({size} bytes)", file=sys.stderr)
+        return 1
     print(f"wrote {OUTPUT_FILE} ({size} bytes)")
     return 0
 
